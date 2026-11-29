@@ -37,7 +37,9 @@ Current sale code: **LUREZ5** = 5% off (Christmas sale). Codes must exist in bot
 Dark theme, gold accent `#f2c14e`. Fonts self-hosted in `public/fonts/`: **New Rocker** (headings), **Manrope** (body).
 Logo: `public/logo.svg` (gold hexagon FL monogram with flames). Also the favicon.
 
+## Status
+- Deployed on Vercel (done as of Nov 2026).
+
 ## Open to-dos
-- Deploy on Vercel and add the Stripe key; test with card 4242 4242 4242 4242.
 - Once the info site is live, set `MAIN_SITE_URL` in `public/index.html` so the footer links to policies.
 - Owner is considering a custom domain (plan: `forgedlegends.com` for info site, `shop.forgedlegends.com` for checkout).
