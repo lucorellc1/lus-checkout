@@ -34,7 +34,7 @@ Current sale code: **LUREZ5** = 5% off (Christmas sale). Codes must exist in bot
 - Never put the Stripe secret key in code, commits or chat.
 
 ## Look
-Dark theme, gold accent `#f2c14e`. Fonts self-hosted in `public/fonts/`: **Cinzel** (headings), **Manrope** (body).
+Dark theme, gold accent `#f2c14e`. Fonts self-hosted in `public/fonts/`: **New Rocker** (headings), **Manrope** (body).
 Logo: `public/logo.svg` (gold hexagon FL monogram with flames). Also the favicon.
 
 ## Open to-dos
