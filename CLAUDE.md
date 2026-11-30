@@ -35,7 +35,7 @@ Current sale code: **LUREZ5** = 5% off (Christmas sale). Codes must exist in bot
 
 ## Look
 Dark theme, gold accent `#f2c14e`. Fonts self-hosted in `public/fonts/`: **New Rocker** (headings), **Manrope** (body).
-Logo: `public/logo.svg` (gold hexagon FL monogram with flames). Also the favicon.
+Logo: `public/logo.svg` (gold medallion with anvil, crystal shard and FL hallmark). Also the favicon.
 
 ## Status
 - Deployed on Vercel (done as of Nov 2026).
