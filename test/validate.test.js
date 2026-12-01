@@ -48,6 +48,8 @@ function call(body) {
   assert.equal(captured.line_items[0].price_data.unit_amount, 9000);
   assert.equal(captured.line_items[0].quantity, 1);
   assert.equal(captured.success_url.startsWith("https://shop.example/success.html"), true);
+  assert.equal(captured.custom_fields, undefined);          // no Snapchat field
+  assert.equal(captured.shipping_address_collection, undefined); // no shipping by default
 
   assert.equal(captured.allow_promotion_codes, true); // no code typed → Stripe page offers a code box
   assert.equal(captured.discounts, undefined);

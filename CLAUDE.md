@@ -28,8 +28,8 @@ Codes are created in the Stripe dashboard (Coupons → promotion codes), not in 
 Current sale code: **LUREZ5** = 5% off (Christmas sale). Codes must exist in both test and live mode.
 
 ## Checkout details
-- Asks for the customer's **Snapchat username** (custom field) to match payments to conversations.
-- Collects a US shipping address unless env `COLLECT_SHIPPING=false`.
+- No custom fields (Snapchat username field removed at owner's request).
+- Shipping address is **off** by default; set env `COLLECT_SHIPPING=true` to turn it on.
 - Env vars (set in Vercel): `STRIPE_SECRET_KEY`, `SHOP_NAME=Forged Legends`, `COLLECT_SHIPPING`, optional `SITE_URL`.
 - Never put the Stripe secret key in code, commits or chat.
 

@@ -26,7 +26,7 @@ You tell them on Snapchat which option to pick. Tapping "Add to cart" again adds
 
 - `public/index.html`: the order page (change `SHOP_NAME` at the top of the script; once your info site is online, paste its address into `MAIN_SITE_URL` so the footer links to your policies)
 - `public/success.html`: the "Payment received" page
-- `api/checkout.js`: creates the Stripe checkout; also asks the customer for their **Snapchat username** so you can match payments to people
+- `api/checkout.js`: creates the Stripe checkout
 - `lib/tiers.js`: the real prices
 - `test/`: run `npm test` to check the price rules
 
@@ -38,7 +38,7 @@ You tell them on Snapchat which option to pick. Tapping "Add to cart" again adds
 4. In Vercel, open **Settings → Environment Variables** and add:
    - `STRIPE_SECRET_KEY` = your `sk_test_…` key
    - `SHOP_NAME` = Forged Legends
-   - `COLLECT_SHIPPING` = `false` if you hand cards over in person (leave it out to collect a US mailing address)
+   - `COLLECT_SHIPPING` = `true` only if you want checkout to ask for a US mailing address (off by default)
    Then **redeploy** (Deployments → ⋯ → Redeploy).
 5. **Test it:** open your site, add an option, check out with card `4242 4242 4242 4242`, any future date, and any CVC. The payment shows up in Stripe's test dashboard.
 6. **Go live:** finish Stripe's account activation (business details and bank account), switch the dashboard to live mode, copy the live key (`sk_live_…`), replace `STRIPE_SECRET_KEY` in Vercel, and redeploy.

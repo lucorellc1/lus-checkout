@@ -6,7 +6,7 @@ const { validateCart } = require("../lib/tiers");
 const { findPromo } = require("../lib/promo");
 
 const SHOP_NAME = process.env.SHOP_NAME || "Forged Legends";
-const COLLECT_SHIPPING = process.env.COLLECT_SHIPPING !== "false"; // on unless set to "false"
+const COLLECT_SHIPPING = process.env.COLLECT_SHIPPING === "true"; // off unless set to "true"
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
@@ -43,14 +43,6 @@ module.exports = async function handler(req, res) {
           },
         },
       })),
-      // Lets you match each payment to the customer you talked to on Snapchat.
-      custom_fields: [
-        {
-          key: "snapchat",
-          label: { type: "custom", custom: "Snapchat username" },
-          type: "text",
-        },
-      ],
       phone_number_collection: { enabled: false },
       success_url: `${origin}/success.html?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/?canceled=1`,
