@@ -21,7 +21,14 @@ const stripePath = require.resolve("stripe", { paths: [path.join(__dirname, ".."
 require.cache[stripePath] = {
   id: stripePath, filename: stripePath, loaded: true,
   exports: () => ({
-    checkout: { sessions: { create: async (p) => { captured = p; return { url: "https://checkout.stripe.com/test" }; } } },
+    checkout: { sessions: {
+      create: async (p) => { captured = p; return { url: "https://checkout.stripe.com/test" }; },
+      retrieve: async (id) => {
+        if (id === "cs_paid") return { payment_status: "paid", metadata: { order_code: "FL-ABC234" }, customer_details: { name: "Jane Doe" } };
+        if (id === "cs_unpaid") return { payment_status: "unpaid", metadata: { order_code: "FL-ZZZ999" } };
+        throw new Error("No such session");
+      },
+    } },
     // Pretend Stripe has one active code: LUREZ5 = 5% off (Stripe matches codes case-insensitively).
     promotionCodes: { list: async ({ code }) => ({
       data: code.toUpperCase() === "LUREZ5"
@@ -51,6 +58,9 @@ function call(body) {
   assert.equal(captured.custom_fields, undefined);          // no Snapchat field
   assert.equal(captured.shipping_address_collection, undefined); // no shipping by default
 
+  assert.match(captured.metadata.order_code, /^FL-[A-HJKMNP-Z2-9]{6}$/);
+  assert.equal(captured.payment_intent_data.description, `Order ${captured.metadata.order_code}`);
+
   assert.equal(captured.allow_promotion_codes, true); // no code typed → Stripe page offers a code box
   assert.equal(captured.discounts, undefined);
 
@@ -77,5 +87,19 @@ function call(body) {
   assert.equal(good.data.percentOff, 5);
   assert.equal((await lookup("NOPE")).code, 404);
   console.log("Discount code checks passed: LUREZ5 = 5% off.");
+
+  // /api/order used by success.html
+  const orderHandler = require("../api/order");
+  const order = (session_id) => new Promise((resolve) => {
+    const res = { code: 200, setHeader() {}, status(c) { this.code = c; return this; },
+      json(d) { resolve({ code: this.code, data: d }); } };
+    orderHandler({ method: "GET", query: { session_id } }, res);
+  });
+  const paid = await order("cs_paid");
+  assert.equal(paid.code, 200);
+  assert.deepEqual(paid.data, { code: "FL-ABC234", name: "Jane Doe" });
+  assert.equal((await order("cs_unpaid")).code, 404);  // unpaid sessions reveal nothing
+  assert.equal((await order("cs_missing")).code, 404);
+  assert.equal((await order("not-a-session")).code, 400);
   console.log("All checks passed.");
 })();

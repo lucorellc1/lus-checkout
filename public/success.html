@@ -15,6 +15,11 @@
   h1{font-family:"New Rocker",Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;margin:0 0 10px}
   p{color:#9a95a6;margin:0 0 22px}
   a{color:#f2c14e}
+  .order{border:1px solid #f2c14e;border-radius:14px;padding:18px;margin:0 0 22px;background:#17151d}
+  .order .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#9a95a6}
+  .order .val{font-size:20px;font-weight:700;margin:2px 0 12px}
+  .order .code{font-size:26px;letter-spacing:.12em;color:#f2c14e}
+  .order .shot{font-weight:700;color:#f4f1ea}
 </style>
 </head>
 <body>
@@ -22,9 +27,28 @@
     <img src="/logo.svg" alt="Forged Legends" style="width:72px;height:72px;display:block;margin:0 auto 20px">
     <div class="check">✓</div>
     <h1>Payment received</h1>
+    <div class="order" id="order" hidden>
+      <div class="lbl">Paid by</div>
+      <div class="val" id="orderName"></div>
+      <div class="lbl">Confirmation code</div>
+      <div class="val code" id="orderCode"></div>
+      <div class="shot">📸 Screenshot and send to Lu</div>
+    </div>
     <p>Thank you! A receipt is on its way to your email. Cards ship in 2–3 weeks. Questions? Email lucorellc1@gmail.com.</p>
     <a href="/">Back to checkout</a>
   </div>
-  <script>try { localStorage.removeItem("cart"); } catch {}</script>
+  <script>
+    try { localStorage.removeItem("cart"); } catch {}
+    const sid = new URLSearchParams(location.search).get("session_id");
+    if (sid) fetch("/api/order?session_id=" + encodeURIComponent(sid))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d || !d.code) return;
+        document.getElementById("orderName").textContent = d.name || "—";
+        document.getElementById("orderCode").textContent = d.code;
+        document.getElementById("order").hidden = false;
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>

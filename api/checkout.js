@@ -1,6 +1,7 @@
 // Vercel serverless function: POST /api/checkout
 // Body: { items: [{ tier: "g4_6", qty: 5 }, ...] }
 // Returns: { url } — the Stripe Checkout page to send the customer to.
+const crypto = require("crypto");
 const Stripe = require("stripe");
 const { validateCart } = require("../lib/tiers");
 const { findPromo } = require("../lib/promo");
@@ -28,6 +29,9 @@ module.exports = async function handler(req, res) {
     process.env.SITE_URL ||
     `${req.headers["x-forwarded-proto"] || "https"}://${req.headers.host}`;
 
+  // Short code shown on the success page; search it in the Stripe dashboard to find the payment.
+  const orderCode = "FL-" + Array.from({ length: 6 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[crypto.randomInt(31)]).join("");
+
   try {
     const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
     const params = {
@@ -44,6 +48,8 @@ module.exports = async function handler(req, res) {
         },
       })),
       phone_number_collection: { enabled: false },
+      metadata: { order_code: orderCode },
+      payment_intent_data: { description: `Order ${orderCode}`, metadata: { order_code: orderCode } },
       success_url: `${origin}/success.html?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/?canceled=1`,
     };
