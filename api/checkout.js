@@ -48,7 +48,7 @@ module.exports = async function handler(req, res) {
         },
       })),
       phone_number_collection: { enabled: false },
-      metadata: { order_code: orderCode },
+      metadata: { order_code: orderCode, packs: String(check.lines.reduce((n, l) => n + l.qty, 0)) },
       payment_intent_data: { description: `Order ${orderCode}`, metadata: { order_code: orderCode } },
       success_url: `${origin}/success.html?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/?canceled=1`,

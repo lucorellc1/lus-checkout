@@ -1,5 +1,5 @@
 // Vercel serverless function: GET /api/order?session_id=cs_...
-// Used by success.html. Returns { code, name } only for a paid Checkout Session.
+// Used by success.html. Returns { code, name, packs } only for a paid Checkout Session.
 const Stripe = require("stripe");
 
 module.exports = async function handler(req, res) {
@@ -24,6 +24,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       code: (s.metadata && s.metadata.order_code) || null,
       name: (s.customer_details && s.customer_details.name) || (ship && ship.name) || null,
+      packs: Number(s.metadata && s.metadata.packs) || null, // null for orders placed before this was recorded
     });
   } catch (err) {
     console.error("Stripe error:", err && err.message);

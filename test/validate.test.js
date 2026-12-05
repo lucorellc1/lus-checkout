@@ -24,7 +24,7 @@ require.cache[stripePath] = {
     checkout: { sessions: {
       create: async (p) => { captured = p; return { url: "https://checkout.stripe.com/test" }; },
       retrieve: async (id) => {
-        if (id === "cs_paid") return { payment_status: "paid", metadata: { order_code: "FL-ABC234" }, customer_details: { name: "Jane Doe" } };
+        if (id === "cs_paid") return { payment_status: "paid", metadata: { order_code: "FL-ABC234", packs: "3" }, customer_details: { name: "Jane Doe" } };
         if (id === "cs_unpaid") return { payment_status: "unpaid", metadata: { order_code: "FL-ZZZ999" } };
         throw new Error("No such session");
       },
@@ -64,6 +64,10 @@ function call(body) {
   assert.equal(captured.allow_promotion_codes, true); // no code typed → Stripe page offers a code box
   assert.equal(captured.discounts, undefined);
 
+  assert.equal(captured.metadata.packs, "1");
+  await call({ items: [{ tier: "g4_6", qty: 2 }, { tier: "solo", qty: 3 }] });
+  assert.equal(captured.metadata.packs, "5"); // packs = total quantity across options
+
   const bad = await call({ items: [{ tier: "nope", qty: 1 }] });
   assert.equal(bad.code, 400);
 
@@ -97,7 +101,7 @@ function call(body) {
   });
   const paid = await order("cs_paid");
   assert.equal(paid.code, 200);
-  assert.deepEqual(paid.data, { code: "FL-ABC234", name: "Jane Doe" });
+  assert.deepEqual(paid.data, { code: "FL-ABC234", name: "Jane Doe", packs: 3 });
   assert.equal((await order("cs_unpaid")).code, 404);  // unpaid sessions reveal nothing
   assert.equal((await order("cs_missing")).code, 404);
   assert.equal((await order("not-a-session")).code, 400);

@@ -32,6 +32,10 @@
       <div class="val" id="orderName"></div>
       <div class="lbl">Confirmation code</div>
       <div class="val code" id="orderCode"></div>
+      <div id="packsBox" hidden>
+        <div class="lbl">Items</div>
+        <div class="val" id="orderPacks"></div>
+      </div>
       <div class="shot">📸 Screenshot and send to Lu</div>
     </div>
     <p>Thank you! A receipt is on its way to your email. Cards ship in 2–3 weeks. Questions? Email lucorellc1@gmail.com.</p>
@@ -46,6 +50,10 @@
         if (!d || !d.code) return;
         document.getElementById("orderName").textContent = d.name || "—";
         document.getElementById("orderCode").textContent = d.code;
+        if (d.packs) {
+          document.getElementById("orderPacks").textContent = d.packs + (d.packs === 1 ? " pack" : " packs");
+          document.getElementById("packsBox").hidden = false;
+        }
         document.getElementById("order").hidden = false;
       })
       .catch(() => {});
