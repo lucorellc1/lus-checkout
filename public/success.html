@@ -35,6 +35,8 @@
       <div id="packsBox" hidden>
         <div class="lbl">Items</div>
         <div class="val" id="orderPacks"></div>
+        <div class="lbl">Pricing tier</div>
+        <div class="val" id="orderTiers"></div>
       </div>
       <div class="shot">📸 Screenshot and send to Lu</div>
     </div>
@@ -52,6 +54,11 @@
         document.getElementById("orderCode").textContent = d.code;
         if (d.packs) {
           document.getElementById("orderPacks").textContent = d.packs + (d.packs === 1 ? " pack" : " packs");
+          document.getElementById("orderTiers").append(...d.tiers.map(t => {
+            const row = document.createElement("div");
+            row.textContent = `${t.label} × ${t.qty} ($${t.unitCents / 100} each)`;
+            return row;
+          }));
           document.getElementById("packsBox").hidden = false;
         }
         document.getElementById("order").hidden = false;

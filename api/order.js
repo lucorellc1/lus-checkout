@@ -1,5 +1,5 @@
 // Vercel serverless function: GET /api/order?session_id=cs_...
-// Used by success.html. Returns { code, name, packs } only for a paid Checkout Session.
+// Used by success.html. Returns { code, name, packs, tiers } only for a paid Checkout Session.
 const Stripe = require("stripe");
 
 module.exports = async function handler(req, res) {
@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "Missing order." });
   }
   try {
-    const s = await Stripe(process.env.STRIPE_SECRET_KEY).checkout.sessions.retrieve(id);
+    const s = await Stripe(process.env.STRIPE_SECRET_KEY).checkout.sessions.retrieve(id, { expand: ["line_items"] });
     // "no_payment_required" = a 100%-off code; still a real order.
     if (s.payment_status !== "paid" && s.payment_status !== "no_payment_required") {
       return res.status(404).json({ error: "Payment not found." });
@@ -25,6 +25,10 @@ module.exports = async function handler(req, res) {
       code: (s.metadata && s.metadata.order_code) || null,
       name: (s.customer_details && s.customer_details.name) || (ship && ship.name) || null,
       packs: Number(s.metadata && s.metadata.packs) || null, // null for orders placed before this was recorded
+      // Line items are named "<shop> — <tier label>" in api/checkout.js.
+      tiers: s.line_items.data.map((l) => ({
+        label: l.description.split(" — ").pop(), qty: l.quantity, unitCents: l.price.unit_amount,
+      })),
     });
   } catch (err) {
     console.error("Stripe error:", err && err.message);

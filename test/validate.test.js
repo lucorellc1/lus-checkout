@@ -23,8 +23,12 @@ require.cache[stripePath] = {
   exports: () => ({
     checkout: { sessions: {
       create: async (p) => { captured = p; return { url: "https://checkout.stripe.com/test" }; },
-      retrieve: async (id) => {
-        if (id === "cs_paid") return { payment_status: "paid", metadata: { order_code: "FL-ABC234", packs: "3" }, customer_details: { name: "Jane Doe" } };
+      retrieve: async (id, opts) => {
+        assert.deepEqual(opts, { expand: ["line_items"] }); // Stripe omits line items otherwise
+        // Line items as the last checkout call created them, in the shape Stripe returns.
+        const line_items = { data: captured.line_items.map((l) => ({
+          description: l.price_data.product_data.name, quantity: l.quantity, price: { unit_amount: l.price_data.unit_amount } })) };
+        if (id === "cs_paid") return { line_items, payment_status: "paid", metadata: { order_code: "FL-ABC234", packs: "3" }, customer_details: { name: "Jane Doe" } };
         if (id === "cs_unpaid") return { payment_status: "unpaid", metadata: { order_code: "FL-ZZZ999" } };
         throw new Error("No such session");
       },
@@ -99,9 +103,13 @@ function call(body) {
       json(d) { resolve({ code: this.code, data: d }); } };
     orderHandler({ method: "GET", query: { session_id } }, res);
   });
+  await call({ items: [{ tier: "g4_6", qty: 2 }, { tier: "solo", qty: 1 }] });
   const paid = await order("cs_paid");
   assert.equal(paid.code, 200);
-  assert.deepEqual(paid.data, { code: "FL-ABC234", name: "Jane Doe", packs: 3 });
+  assert.deepEqual(paid.data, { code: "FL-ABC234", name: "Jane Doe", packs: 3, tiers: [
+    { label: "Group of 4–6", qty: 2, unitCents: 9000 },
+    { label: "Solo Order", qty: 1, unitCents: 12000 },
+  ] });
   assert.equal((await order("cs_unpaid")).code, 404);  // unpaid sessions reveal nothing
   assert.equal((await order("cs_missing")).code, 404);
   assert.equal((await order("not-a-session")).code, 400);
